@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>安裝前要小心 EP1｜下載 AI 工具前的 5 分鐘檢查</title>
+<meta name="description" content="影片裡 5 個 AI 工具的完整資料卡，加上下載前的檢查流程與可以直接複製的指令（Windows／Mac）。只整理官方公開資料。">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="wrap">
+
+<div class="tag">安裝前要小心 EP1・當集禮包</div>
+<h1>下載 AI 工具前，<br>先花 5 分鐘做這些檢查</h1>
+<p class="lead">影片 60 秒講不完的，都放在這頁：完整檢查流程、複製就能用的指令，還有 5 個工具各自去哪裡下載、怎麼核對。</p>
+<div class="scope">這頁只整理官方公開資料（查證 2026-12-08～09），我們沒有安裝或測試這 5 個工具。指令是我們 2026-12-11 在 Windows 和 Mac 上實際跑過的。工具改版很快，下載前請再打開官方頁面看一次。</div>
+
+<nav class="toc"><b>這頁有什麼</b>
+<ol>
+<li><a href="#flow">下載前 5 分鐘檢查流程</a></li>
+<li><a href="#cmd">複製就能用的指令（Windows／Mac）</a></li>
+<li><a href="#warn">跳出警告時怎麼看</a></li>
+<li><a href="#tools">5 個工具完整資料卡</a></li>
+<li><a href="#mistakes">常見的 6 個錯誤</a></li>
+<li><a href="#table">一張表看完（可截圖）</a></li>
+<li><a href="#docs">官方說明文件</a></li>
+<li><a href="#next">下一步</a></li>
+</ol></nav>
+
+<section id="flow">
+<h2>1. 下載前 5 分鐘檢查流程</h2>
+<ol class="steps">
+<li><b>看授權。</b>GitHub 倉庫裡找 LICENSE 檔，看是哪種授權、商用有沒有限制。找不到原始碼的，先讀使用條款和隱私政策。
+<div class="where">去哪裡看：倉庫首頁右側的 License、或根目錄的 LICENSE 檔；官網頁尾的 Terms／Privacy。</div></li>
+<li><b>看你用的平台有沒有簽章。</b>Mac 和 Windows 要分開看，同一個工具常常是 Mac 版有、Windows 版沒有。
+<div class="where">去哪裡看：發佈頁（Releases）或下載頁的說明。下載後也可以用第 2 節的指令自己查。</div></li>
+<li><b>只從官方管道下載。</b>官網、GitHub Releases、App Store。不要從第三方下載站抓。
+<div class="where">去哪裡看：官網或 README 寫的下載連結。</div></li>
+<li><b>官方有附 SHA-256，就核對一次。</b>這一步確認你下載到的檔案，跟官方公布的是同一個。
+<div class="where">去哪裡看：發佈頁上的 SHA-256 值、或 SHA256SUMS.txt 這類檔案。指令在第 2 節。</div></li>
+<li><b>第一次打開看到警告，先停下來對一下前面四步。</b>確定來源和雜湊都對，再決定要不要繼續。
+<div class="where">警告的意思見第 3 節。</div></li>
+</ol>
+</section>
+
+<section id="cmd">
+<h2>2. 複製就能用的指令</h2>
+<p class="note">把指令裡的「檔名」換成你下載的檔案。先切換到檔案所在的資料夾（例如「下載」），或直接把檔案拖進視窗代替路徑。灰底是我們實際跑出來的輸出，檔名換成「檔名」方便對照。</p>
+
+<h3><span class="os">Windows</span>PowerShell</h3>
+<p class="note">開始功能表搜尋「PowerShell」打開。</p>
+
+<div class="card">
+<b>算出檔案的 SHA-256</b>
+<div class="cmd"><button>複製</button><code>Get-FileHash .\檔名.exe -Algorithm SHA256</code></div>
+<div class="out">Algorithm  Hash                                                              Path
+SHA256     DF0199F606FAA88E9AD192732A7C3987ACFB647663534C297772E17730611A08  C:\...\檔名.exe</div>
+<p class="note">Hash 那一長串，就是要跟官方對的值。</p>
+</div>
+
+<div class="card">
+<b>直接跟官方的值比對</b>
+<div class="cmd"><button>複製</button><code>(Get-FileHash .\檔名.exe -Algorithm SHA256).Hash -eq "貼上官方公布的值"</code></div>
+<div class="out">True</div>
+<p class="note">True＝一樣；False＝不一樣，先別打開，重新從官方頁面下載再算一次。大小寫不影響。</p>
+</div>
+
+<div class="card">
+<b>看檔案有沒有簽章、是誰簽的</b>
+<div class="cmd"><button>複製</button><code>Get-AuthenticodeSignature .\檔名.exe | Select-Object Status, @{n='Signer';e={$_.SignerCertificate.Subject}} | Format-List</code></div>
+<div class="out">Status : Valid
+Signer : CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, ...</div>
+<div class="out">Status : NotSigned
+Signer :</div>
+<p class="note">Valid＝有簽章而且驗證通過，再看 Signer 是不是官方公司的名字。NotSigned＝沒有簽章。上面兩段是我們拿一個有簽章、一個沒簽章的程式實際跑出來的。</p>
+</div>
+
+<h3><span class="os">Mac</span>終端機</h3>
+<p class="note">在「應用程式 → 工具程式」打開「終端機」。</p>
+
+<div class="card">
+<b>算出檔案的 SHA-256</b>
+<div class="cmd"><button>複製</button><code>shasum -a 256 檔名.dmg</code></div>
+<div class="out">998aa342e94f9d15c7f9e1a5c12a00e7d2bd2abaed674f997c376a2831a7a3e2  檔名.dmg</div>
+</div>
+
+<div class="card">
+<b>直接跟官方的值比對</b>
+<div class="cmd"><button>複製</button><code>echo "貼上官方公布的值  檔名.dmg" | shasum -a 256 -c</code></div>
+<div class="out">檔名.dmg: OK</div>
+<div class="out">檔名.dmg: FAILED
+shasum: WARNING: 1 computed checksum did NOT match</div>
+<p class="note">值和檔名中間要剛好兩個空格。OK＝一樣；FAILED＝不一樣，先別打開。</p>
+</div>
+
+<div class="card">
+<b>看 Mac 會不會放行這個 App（最簡單）</b>
+<div class="cmd"><button>複製</button><code>spctl -a -vv "/Applications/App名稱.app"</code></div>
+<div class="out">/Applications/Google Chrome.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: Google LLC (EQHXZ8M8AV)</div>
+<p class="note">accepted＋source=Notarized Developer ID＝有開發者簽章，也經過 Apple 公證。從 App Store 裝的會顯示 Mac App Store。出現 rejected＝Mac 不會直接放行。</p>
+</div>
+
+<div class="card">
+<b>看是誰簽的、有沒有公證</b>
+<div class="cmd"><button>複製</button><code>codesign -dv --verbose=4 "/Applications/App名稱.app" 2>&amp;1 | grep -E "Authority|TeamIdentifier|Notarization"</code></div>
+<div class="out">Authority=Developer ID Application: Google LLC (EQHXZ8M8AV)
+Authority=Developer ID Certification Authority
+Authority=Apple Root CA
+Notarization Ticket=stapled
+TeamIdentifier=EQHXZ8M8AV</div>
+<p class="note">第一行 Authority 是開發者名稱，對一下是不是官方公司。只看到 Signature=adhoc、TeamIdentifier=not set，代表沒有開發者簽章。</p>
+</div>
+<p class="note">下載的 .dmg 還沒打開前，也可以先查：<code>spctl -a -vv -t install 檔名.dmg</code>，輸出格式跟上面一樣。</p>
+</section>
+
+<section id="warn">
+<h2>3. 跳出警告時怎麼看</h2>
+<div class="card">
+<b><span class="os">Windows</span>「Windows 已保護您的電腦」</b>
+<ul>
+<li>沒有簽章的程式，SmartScreen 會跳這個畫面，要自己選擇仍要執行才會打開。</li>
+<li>有簽章不代表一定不跳：新做出來的檔案，在累積足夠的信譽之前也可能被警告。</li>
+<li>所以這個畫面是在提醒你「來源還沒被確認」，不是在說檔案有毒；也不能反過來，看到沒跳就當成沒問題。</li>
+</ul>
+<div class="src">出處：Microsoft〈SmartScreen 聲譽〉說明</div>
+</div>
+<div class="card">
+<b><span class="os">Mac</span>跳出「無法驗證」這類警告</b>
+<ul>
+<li>macOS 會檢查開發者 ID 簽名，確認軟體來自已識別的開發者、沒有被竄改；從 macOS Catalina 起還要經過 Apple 驗證（公證）。</li>
+<li>兩樣都沒有的 App，Mac 不會直接打開，因為它沒辦法確認 App 裡沒有惡意軟體。</li>
+<li>真的確定來源才繼續：先試著打開一次，再到「系統設定 → 隱私權與安全性」，往下找「強制打開」。</li>
+</ul>
+<div class="src">出處：Apple 支援〈在 Mac 上安全地開啟 App〉</div>
+</div>
+</section>
+
+<section id="tools">
+<h2>4. 5 個工具完整資料卡</h2>
+<p class="note">燈號是本系列自己的分類，只看「原始碼有沒有公開」和「這個平台有沒有簽章」兩件事，不是安全檢測。<br>
+<span class="dot g"></span>綠：原始碼公開，這個平台有簽章　<span class="dot y"></span>黃：原始碼公開，這個平台沒簽章　<span class="dot o"></span>橘：原始碼看不到</p>
+
+<div class="card tool">
+<h3>Upscayl</h3>
+<div class="what">AI 放大圖片畫質</div>
+<div class="kv">
+<b>授權</b><span>開源，AGPL-3.0</span>
+<b>Mac</b><span><span class="dot g"></span>有上架 Mac App Store</span>
+<b>Windows</b><span><span class="dot y"></span>沒有簽章（維護者在 issue #619 回覆還沒簽，簽章提案 #1471 已關閉）</span>
+<b>下載</b><span>官網、GitHub Releases、Mac App Store（README 列的管道）</span>
+<b>SHA-256</b><span>官方沒有提供，所以只從上面這幾個管道下載</span>
+</div>
+<ul>
+<li>官方 README 的 Windows 安裝步驟寫：跳出 SmartScreen 時點 More Info → Run Anyway。照做前先確認檔案是從官方管道下載的。</li>
+<li>Mac 用戶：從 App Store 裝，spctl 會顯示 source=Mac App Store。</li>
+<li>評測文章提到：人像原圖不夠清楚時，放大後效果有限。</li>
+</ul>
+<div class="src">github.com/upscayl/upscayl（README、issue #438／#619／#1471）；Dedoimedo 評測 2026-07-17</div>
+</div>
+
+<div class="card tool">
+<h3>AutoClip</h3>
+<div class="what">長片自動剪成短片</div>
+<div class="kv">
+<b>授權</b><span>開源，MIT</span>
+<b>Mac</b><span><span class="dot y"></span>沒有簽章、沒有公證（v1.7.0）</span>
+<b>Windows</b><span><span class="dot y"></span>沒有簽章（v1.7.0）</span>
+<b>下載</b><span>GitHub Releases</span>
+<b>SHA-256</b><span>發佈頁有附，官方請使用者先核對再執行</span>
+</div>
+<ul>
+<li>安裝檔由公開的 GitHub Actions 打包，另附 build-provenance.json 可以對照。</li>
+<li>兩個平台都沒簽章，第一次打開一定會看到第 3 節的警告，先用第 2 節的指令核對 SHA-256。</li>
+<li>有一則使用者回饋說 AI 會把重要片段刪掉，剪完自己再看一遍。</li>
+</ul>
+<div class="src">github.com/zhouxiaoka/autoclip/releases（v1.7.0）；GitHub Discussions #947</div>
+</div>
+
+<div class="card tool">
+<h3>LU Labs</h3>
+<div class="what">本機 AI 工作室：聊天、寫程式、圖片、影片</div>
+<div class="kv">
+<b>授權</b><span>開源，AGPL-3.0</span>
+<b>Mac</b><span><span class="dot g"></span>有 Developer ID 簽章，經 Apple 公證（v3.1.5）</span>
+<b>Windows</b><span><span class="dot y"></span>還沒有簽章，官網寫處理中</span>
+<b>下載</b><span>lu-labs.ai/download</span>
+<b>SHA-256</b><span>官方下載頁有附</span>
+</div>
+<ul>
+<li>防毒誤判時，官方說用 SHA-256 核對，不要把防毒關掉。</li>
+<li>它可以一鍵安裝 Ollama、LM Studio、ComfyUI 等工具，按下去之前看清楚會裝哪些。</li>
+<li>Mac 用戶裝好後，可以用第 2 節的 spctl 指令自己確認。</li>
+</ul>
+<div class="src">lu-labs.ai/download；v3.1.5 發佈說明</div>
+</div>
+
+<div class="card tool">
+<h3>Linger</h3>
+<div class="what">在自己電腦上跑的個人 AI 助理</div>
+<div class="kv">
+<b>授權</b><span>原始碼公開，修改版 Apache 2.0，部分商業用途要另外取得授權</span>
+<b>Mac</b><span><span class="dot g"></span>有簽章、有公證</span>
+<b>Windows</b><span><span class="dot y"></span>沒有簽章，官方寫第一次執行 SmartScreen 會警告（Desktop 0.2.3）</span>
+<b>下載</b><span>GitHub Releases</span>
+<b>SHA-256</b><span>發佈頁附 SHA256SUMS.txt</span>
+</div>
+<ul>
+<li>桌面版還在 Beta，官方自己說還在測試。</li>
+<li>要拿來做生意，先讀倉庫裡的 LICENSE。</li>
+<li>新聞報導提到：125B 模型在 12 GB 顯卡上跑得慢，部分功能要連雲端。</li>
+</ul>
+<div class="src">github.com/simplexai-labs/linger/releases（Desktop 0.2.3）、LICENSE；AlphaSignal 2026-11-19</div>
+</div>
+
+<div class="card tool">
+<h3>LM Studio</h3>
+<div class="what">在本機跑大型語言模型的桌面 App</div>
+<div class="kv">
+<b>授權</b><span><span class="dot o"></span>桌面 App 不開源：使用條款寫原始碼屬公司營業秘密，禁止反向工程（條款 2026-08-23 版）</span>
+<b>簽章</b><span>我們這次沒有查，不寫</span>
+<b>下載</b><span>lmstudio.ai</span>
+</div>
+<ul>
+<li>程式看不到，先讀使用條款和隱私政策再決定。</li>
+<li>官方 2025-07 部落格：在公司裡使用，不用另外買商業授權。</li>
+<li>下載後可以用第 2 節的簽章指令，自己看是誰簽的。</li>
+</ul>
+<div class="src">lmstudio.ai/app-terms（2026-08-23）；lmstudio.ai/blog/free-for-work</div>
+</div>
+</section>
+
+<section id="mistakes">
+<h2>5. 常見的 6 個錯誤</h2>
+<ul class="mist">
+<li><b>從第三方下載站抓安裝檔</b>只從官網、GitHub Releases、App Store 下載。</li>
+<li><b>防毒跳出來就把防毒關掉</b>LU Labs 官方也寫：誤判時核對 SHA-256，不要關防毒。</li>
+<li><b>以為開源就有簽章</b>這集 4 個原始碼公開的工具，Windows 版都沒有簽章。</li>
+<li><b>以為大公司出的就開源</b>LM Studio 是公司產品，桌面 App 不開源。</li>
+<li><b>把 Beta 當正式版用</b>Linger 桌面版官方自己標 Beta。</li>
+<li><b>只看星數就下載</b>星數高不代表有簽章，Upscayl 約 5.4 萬星，Windows 版一樣沒簽。</li>
+</ul>
+</section>
+
+<section id="table">
+<h2>6. 一張表看完</h2>
+<table class="sum">
+<tr><th>工具</th><th>原始碼</th><th>Mac</th><th>Windows</th><th>SHA-256</th></tr>
+<tr><td><b>Upscayl</b></td><td>公開</td><td><span class="dot g"></span>App Store</td><td><span class="dot y"></span>沒簽</td><td>沒提供</td></tr>
+<tr><td><b>AutoClip</b></td><td>公開</td><td><span class="dot y"></span>沒簽</td><td><span class="dot y"></span>沒簽</td><td>有</td></tr>
+<tr><td><b>LU Labs</b></td><td>公開</td><td><span class="dot g"></span>公證</td><td><span class="dot y"></span>沒簽</td><td>有</td></tr>
+<tr><td><b>Linger</b></td><td>公開*</td><td><span class="dot g"></span>公證</td><td><span class="dot y"></span>沒簽</td><td>有</td></tr>
+<tr><td><b>LM Studio</b></td><td><span class="dot o"></span>不公開</td><td colspan="2">沒查</td><td>—</td></tr>
+</table>
+<p class="note">* 修改版 Apache 2.0，部分商用要另外授權。查證 2026-12-08～09。只看原始碼和簽章，不是安全檢測。</p>
+</section>
+
+<section id="docs">
+<h2>7. 官方說明文件</h2>
+<div class="card" style="font-size:15px">
+<a href="https://learn.microsoft.com/zh-tw/windows/apps/package-and-deploy/smartscreen-reputation">Microsoft：SmartScreen 聲譽</a><br>
+<a href="https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.utility/get-filehash">Microsoft：Get-FileHash</a><br>
+<a href="https://learn.microsoft.com/zh-tw/powershell/module/microsoft.powershell.security/get-authenticodesignature">Microsoft：Get-AuthenticodeSignature</a><br>
+<a href="https://support.apple.com/zh-tw/102445">Apple：在 Mac 上安全地開啟 App</a><br>
+<a href="https://developer.apple.com/library/archive/technotes/tn2206/_index.html">Apple：macOS Code Signing In Depth（codesign、spctl，英文）</a>
+</div>
+</section>
+
+<section id="next">
+<h2>8. 下一步</h2>
+<div class="cta">
+<a class="btn" href="https://www.youtube.com/@afanglist?sub_confirmation=1">訂閱阿方 YouTube<small>「安裝前要小心」每週一集</small></a>
+<a class="btn line" href="https://www.youtube.com/@afang-ai?sub_confirmation=1">English channel<small>長片英文版</small></a>
+<a class="btn dark" href="https://www.instagram.com/afang.list/">追蹤 IG @afang.list<small>新的一集和禮包都會在這裡發</small></a>
+<a class="btn line" href="https://youtu.be/HxhCSrLeUGE">看完整長片：官方技能被打 100 分？<small>用 NVIDIA 的掃描器實測 3 個熱門 AI 技能</small></a>
+</div>
+
+<div class="card" style="margin-top:14px">
+<b>下一集：find-skills</b><br>
+470 萬次安裝、skills.sh 排行榜第一的技能。我們實際掃描，再到隔離環境裝兩次，告訴你能不能裝、要怎麼裝。
+</div>
+
+<div class="card">
+<b>想看我們查哪個工具？</b><br>
+到 IG 任何一則貼文留言工具名稱，我們會列入之後的選題。
+</div>
+
+<div class="kit" id="kit">
+<script async data-uid="549222353b" src="https://sunny-experimenter-8952.kit.com/549222353b/index.js"></script>
+</div>
+</section>
+
+<footer>
+安裝前要小心 EP1・當集禮包<br>
+資料查證 2026-12-08～09；指令 2026-12-11 在 Windows 10 的 PowerShell 5.1、macOS 27 實際執行。只整理官方公開資料，我們沒有安裝或測試這 5 個工具；燈號只看原始碼和簽章，不是安全檢測。工具改版快，下載前請再看官方頁面。<br>
+<a href="../">所有禮包</a>
+</footer>
+
+</div>
+<script>
+document.querySelectorAll('.cmd button').forEach(function(b){
+  b.addEventListener('click',function(){
+    var t=b.parentNode.querySelector('code').innerText;
+    navigator.clipboard.writeText(t).then(function(){b.textContent='已複製';b.classList.add('ok');setTimeout(function(){b.textContent='複製';b.classList.remove('ok')},1500)});
+  });
+});
+</script>
+</body>
+</html>
